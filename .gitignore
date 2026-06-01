@@ -1,0 +1,6 @@
+venv
+.env
+CLAUDE.md
+*db*
+*pycache*
+*claude*
