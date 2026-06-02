@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Crediário{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50:  '#eef9ff',
+                            100: '#d8f1ff',
+                            200: '#b5e6ff',
+                            300: '#83d6ff',
+                            400: '#48bdff',
+                            500: '#1e9fff',
+                            600: '#0b80ec',
+                            700: '#0b66c4',
+                            800: '#1053a0',
+                            900: '#13467f',
+                            950: '#0a2c52',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-sans antialiased">
+
+{% if messages %}
+<div class="fixed top-4 right-4 z-50 space-y-2 w-80">
+    {% for message in messages %}
+    <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg bg-white
+        {% if message.tags == 'success' %}border-emerald-200 text-emerald-800
+        {% elif message.tags == 'error' %}border-red-200 text-red-800
+        {% else %}border-blue-200 text-blue-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

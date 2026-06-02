@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendas · Crediário{% endblock %}
+{% block nav_vendas %}bg-white/15 text-white{% endblock %}
+
+{% block content %}
+{# ───── CABEÇALHO ───── #}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-xl font-bold text-slate-800">Vendas</h1>
+        <p class="mt-0.5 text-sm text-slate-500">Histórico de todas as vendas e crediários.</p>
+    </div>
+    <a href="{% url 'vendas:create' %}"
+       class="inline-flex items-center gap-2 self-start rounded-xl bg-brand-600 px-4 py-2.5
+              text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd"/>
+        </svg>
+        Nova venda
+    </a>
+</div>
+
+{# ───── TABELA ───── #}
+<div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/60">
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Venda</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Cliente</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 hidden md:table-cell">Pagamento</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Status</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 hidden sm:table-cell">Data</th>
+                    <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Total</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for sale in sales %}
+                <tr class="group hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <a href="{% url 'vendas:detail' sale.pk %}"
+                           class="font-semibold text-brand-600 hover:text-brand-700 hover:underline underline-offset-2">
+                            {{ sale.code|default:sale.pk }}
+                        </a>
+                    </td>
+                    <td class="px-5 py-3.5">
+                        <span class="font-medium text-slate-700">{{ sale.customer }}</span>
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-500 hidden md:table-cell">
+                        {{ sale.get_payment_method_display }}
+                    </td>
+                    <td class="px-5 py-3.5">
+                        {% if sale.status == 'paid' %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            {{ sale.get_status_display }}
+                        </span>
+                        {% elif sale.status == 'cancelled' %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500 ring-1 ring-inset ring-slate-500/20">
+                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                            {{ sale.get_status_display }}
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            {{ sale.get_status_display }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-500 hidden sm:table-cell">
+                        {{ sale.sold_at|date:'d/m/Y' }}
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-semibold text-slate-700">
+                        R$&nbsp;{{ sale.total_amount }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-5 py-14 text-center">
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M7.5 6v.75H5.513c-.96 0-1.764.724-1.865 1.679l-1.263 12A1.875 1.875 0 0 0 4.25 22.5h15.5a1.875 1.875 0 0 0 1.865-2.071l-1.263-12a1.875 1.875 0 0 0-1.865-1.679H16.5V6a4.5 4.5 0 1 0-9 0Zm6 0v.75h-3V6a1.5 1.5 0 0 1 3 0Zm-7.5 8.25a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-600">Nenhuma venda registrada</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Comece registrando sua primeira venda</p>
+                            </div>
+                            <a href="{% url 'vendas:create' %}"
+                               class="mt-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition-colors">
+                                Nova venda
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{# ───── PAGINAÇÃO ───── #}
+{% if is_paginated %}
+<div class="mt-5 flex items-center justify-between text-sm">
+    <p class="text-slate-500">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </p>
+    <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5
+                  text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
+            </svg>
+            Anterior
+        </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5
+                  text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors shadow-sm">
+            Próxima
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes · Crediário{% endblock %}
+{% block nav_clientes %}bg-white/15 text-white{% endblock %}
+
+{% block content %}
+{# ───── CABEÇALHO ───── #}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-xl font-bold text-slate-800">Clientes</h1>
+        <p class="mt-0.5 text-sm text-slate-500">Gerencie seus clientes e limites de crédito.</p>
+    </div>
+    <a href="{% url 'clientes:create' %}"
+       class="inline-flex items-center gap-2 self-start rounded-xl bg-brand-600 px-4 py-2.5
+              text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd"/>
+        </svg>
+        Novo cliente
+    </a>
+</div>
+
+{# ───── BUSCA ───── #}
+<form method="get" class="mb-5">
+    <div class="relative max-w-sm">
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5ZM2.25 10.5a8.25 8.25 0 1 1 14.59 5.28l4.69 4.69a.75.75 0 1 1-1.06 1.06l-4.69-4.69A8.25 8.25 0 0 1 2.25 10.5Z" clip-rule="evenodd"/>
+            </svg>
+        </div>
+        <input type="text" name="q" value="{{ request.GET.q }}"
+               placeholder="Buscar por nome..."
+               class="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4
+                      text-sm text-slate-800 placeholder-slate-400 shadow-sm
+                      focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20
+                      transition-all">
+        {% if request.GET.q %}
+        <a href="{% url 'clientes:list' %}"
+           class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{# ───── TABELA ───── #}
+<div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/60">
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Nome</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 hidden md:table-cell">CPF</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 hidden sm:table-cell">Telefone</th>
+                    <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Limite</th>
+                    <th class="px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-slate-400">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for customer in customers %}
+                <tr class="group hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <span class="font-semibold text-slate-800 group-hover:text-brand-700 transition-colors">
+                            {{ customer.full_name }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-500 hidden md:table-cell">
+                        {{ customer.document|default:'—' }}
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-500 hidden sm:table-cell">
+                        {{ customer.phone|default:'—' }}
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-semibold text-slate-700">
+                        R$&nbsp;{{ customer.credit_limit }}
+                    </td>
+                    <td class="px-5 py-3.5 text-center">
+                        {% if customer.is_active %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            Ativo
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500 ring-1 ring-inset ring-slate-500/20">
+                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                            Inativo
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-5 py-14 text-center">
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                {% if request.GET.q %}
+                                <p class="text-sm font-medium text-slate-600">Nenhum resultado para "{{ request.GET.q }}"</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Tente buscar por outro nome</p>
+                                {% else %}
+                                <p class="text-sm font-medium text-slate-600">Nenhum cliente cadastrado</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Comece cadastrando seu primeiro cliente</p>
+                                {% endif %}
+                            </div>
+                            {% if not request.GET.q %}
+                            <a href="{% url 'clientes:create' %}"
+                               class="mt-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition-colors">
+                                Novo cliente
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{# ───── PAGINAÇÃO ───── #}
+{% if is_paginated %}
+<div class="mt-5 flex items-center justify-between text-sm">
+    <p class="text-slate-500">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </p>
+    <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}page={{ page_obj.previous_page_number }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5
+                  text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
+            </svg>
+            Anterior
+        </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}page={{ page_obj.next_page_number }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5
+                  text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm">
+            Próxima
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

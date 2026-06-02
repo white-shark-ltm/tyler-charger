@@ -44,22 +44,22 @@ class User(AbstractUser):
 
     tenant = models.ForeignKey(
         'tenants.Tenant',
-        verbose_name=_('store'),
+        verbose_name=_('loja'),
         on_delete=models.CASCADE,
         related_name='users',
         null=True,
         blank=True,
         help_text=_(
-            'Store this user belongs to. Leave empty only for global '
-            'superusers/staff.'
+            'Loja à qual este usuário pertence. Deixe vazio apenas para '
+            'superusuários/equipe global.'
         ),
     )
 
     objects = CustomUserManager()
 
     class Meta(AbstractUser.Meta):
-        verbose_name = _('user')
-        verbose_name_plural = _('users')
+        verbose_name = _('usuário')
+        verbose_name_plural = _('usuários')
 
     @property
     def is_global_staff(self):

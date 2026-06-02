@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Nova venda · Crediário{% endblock %}
+{% block nav_vendas %}bg-white/15 text-white{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+
+    {# ───── BREADCRUMB + TÍTULO ───── #}
+    <div class="mb-6">
+        <a href="{% url 'vendas:list' %}"
+           class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-600 transition-colors mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
+            </svg>
+            Vendas
+        </a>
+        <h1 class="text-xl font-bold text-slate-800">Nova venda</h1>
+        <p class="mt-0.5 text-sm text-slate-500">Registre uma nova venda ou crediário.</p>
+    </div>
+
+    {# ───── AVISO DO CREDIÁRIO ───── #}
+    <div class="mb-5 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3.5 text-sm text-brand-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 shrink-0 text-brand-500" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.02a.75.75 0 0 1 .67 1.34l-.04.022c-1.147.573-2.438-.463-2.127-1.706l.71-2.836-.042.02a.75.75 0 1 1-.671-1.34l.041-.022ZM12 9a.75.75 0 1 0 0-1.5A.75.75 0 0 0 12 9Z" clip-rule="evenodd"/>
+        </svg>
+        <span>
+            Em vendas no crediário, as parcelas são geradas automaticamente a partir do
+            valor financiado (total &minus; entrada), do número de parcelas e da data do primeiro vencimento.
+        </span>
+    </div>
+
+    {# ───── FORMULÁRIO ───── #}
+    <form method="post" class="space-y-0">
+        {% csrf_token %}
+
+        {# Erros não vinculados a campos #}
+        {% if form.non_field_errors %}
+        <div class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/>
+            </svg>
+            <div>{{ form.non_field_errors }}</div>
+        </div>
+        {% endif %}
+
+        {# Card do formulário #}
+        <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-sm font-semibold text-slate-700">Dados da venda</h2>
+            </div>
+            <div class="p-5">
+                <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                    {% for field in form %}
+                    <div class="{% if field.name == 'customer' or field.name == 'notes' %}sm:col-span-2{% endif %}">
+                        <label for="{{ field.id_for_label }}"
+                               class="mb-1.5 block text-sm font-medium text-slate-700">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                            <span class="text-red-400 ml-0.5">*</span>
+                            {% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                        <p class="mt-1 flex items-center gap-1 text-xs text-red-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm11.378-3.917c-.89-.777-2.366-.777-3.255 0a.75.75 0 0 1-.988-1.129c1.454-1.272 3.776-1.272 5.23 0 1.513 1.324 1.513 3.518 0 4.842a3.75 3.75 0 0 1-.837.552c-.676.328-1.028.774-1.028 1.152v.75a.75.75 0 0 1-1.5 0v-.75c0-1.279 1.06-2.107 1.875-2.502.182-.088.351-.199.503-.331.83-.727.83-1.857 0-2.584ZM12 18a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/>
+                            </svg>
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# ───── AÇÕES ───── #}
+        <div class="mt-5 flex items-center justify-end gap-3">
+            <a href="{% url 'vendas:list' %}"
+               class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold
+                      text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm">
+                Cancelar
+            </a>
+            <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5
+                           text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M19.916 4.626a.75.75 0 0 1 .208 1.04l-9 13.5a.75.75 0 0 1-1.154.114l-6-6a.75.75 0 0 1 1.06-1.06l5.353 5.353 8.493-12.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd"/>
+                </svg>
+                Registrar venda
+            </button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

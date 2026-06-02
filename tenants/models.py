@@ -12,35 +12,35 @@ class Tenant(models.Model):
     stores. See :class:`accounts.models.User` for the user-side link.
     '''
 
-    name = models.CharField(_('name'), max_length=150)
+    name = models.CharField(_('nome'), max_length=150)
     slug = models.SlugField(
-        _('slug'),
+        _('identificador'),
         max_length=160,
         unique=True,
-        help_text=_('Unique identifier used in URLs and subdomains.'),
+        help_text=_('Identificador único usado em URLs e subdomínios.'),
     )
     # Brazilian taxpayer registry (CNPJ); kept as a masked string.
     document = models.CharField(
         _('CNPJ'),
         max_length=18,
         blank=True,
-        help_text=_('Company registration number (CNPJ).'),
+        help_text=_('Número de inscrição da empresa (CNPJ).'),
     )
-    email = models.EmailField(_('contact e-mail'), blank=True)
-    phone = models.CharField(_('phone'), max_length=20, blank=True)
+    email = models.EmailField(_('e-mail de contato'), blank=True)
+    phone = models.CharField(_('telefone'), max_length=20, blank=True)
 
     is_active = models.BooleanField(
-        _('active'),
+        _('ativa'),
         default=True,
-        help_text=_('Inactive stores are blocked from signing in.'),
+        help_text=_('Lojas inativas ficam bloqueadas para acesso.'),
     )
 
-    created_at = models.DateTimeField(_('created at'), default=timezone.now)
-    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
+    created_at = models.DateTimeField(_('criada em'), default=timezone.now)
+    updated_at = models.DateTimeField(_('atualizada em'), auto_now=True)
 
     class Meta:
-        verbose_name = _('store')
-        verbose_name_plural = _('stores')
+        verbose_name = _('loja')
+        verbose_name_plural = _('lojas')
         ordering = ('name',)
 
     def __str__(self):

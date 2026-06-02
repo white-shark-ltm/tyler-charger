@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ collector.name }} · Cobradores{% endblock %}
+{% block nav_cobradores %}bg-white/15 text-white{% endblock %}
+
+{% block content %}
+{# ───── CABEÇALHO ───── #}
+<div class="mb-6">
+    <a href="{% url 'cobradores:list' %}"
+       class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-600 transition-colors mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M11.03 3.97a.75.75 0 0 1 0 1.06l-6.22 6.22H21a.75.75 0 0 1 0 1.5H4.81l6.22 6.22a.75.75 0 1 1-1.06 1.06l-7.5-7.5a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
+        </svg>
+        Cobradores
+    </a>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">{{ collector.name }}</h1>
+            <p class="mt-0.5 text-sm text-slate-500">Comissão de {{ collector.commission_rate }}% sobre o cobrado</p>
+        </div>
+        {# Navegação entre ciclos #}
+        <div class="flex items-center gap-2">
+            <a href="?ref={{ prev_ref|date:'Y-m-d' }}"
+               class="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M14.78 5.22a.75.75 0 0 1 0 1.06L9.06 12l5.72 5.72a.75.75 0 1 1-1.06 1.06l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/></svg>
+            </a>
+            <span class="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
+                {{ report.start|date:'d/m/Y' }} — {{ report.end|date:'d/m/Y' }}
+            </span>
+            <a href="?ref={{ next_ref|date:'Y-m-d' }}"
+               class="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.22 5.22a.75.75 0 0 1 1.06 0l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 1 1-1.06-1.06L14.94 12 9.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+            </a>
+        </div>
+    </div>
+</div>
+
+{# ───── KPIs DO CICLO ───── #}
+<div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Cobrado</p>
+        <p class="mt-2 text-xl font-bold text-slate-800">R$&nbsp;{{ report.total_collected }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Comissão</p>
+        <p class="mt-2 text-xl font-bold text-slate-800">R$&nbsp;{{ report.total_commission }}</p>
+    </div>
+    <div class="rounded-2xl border border-amber-100 bg-amber-50/50 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-amber-600">Vales</p>
+        <p class="mt-2 text-xl font-bold text-amber-700">R$&nbsp;{{ report.total_advances }}</p>
+    </div>
+    <div class="rounded-2xl border border-brand-100 bg-brand-50/50 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-brand-600">Saldo a pagar</p>
+        <p class="mt-2 text-xl font-bold text-brand-700">R$&nbsp;{{ report.balance }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+    {# ───── DIÁRIO DO CICLO ───── #}
+    <div class="lg:col-span-2 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-5 py-4">
+            <h2 class="text-sm font-semibold text-slate-700">Diário do ciclo</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/60">
+                        <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Data</th>
+                        <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Anotação</th>
+                        <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Cobrança</th>
+                        <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Comissão</th>
+                        <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Vales</th>
+                        <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for row in report.rows %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3 text-slate-600">{{ row.date|date:'d/m' }}</td>
+                        <td class="px-5 py-3 text-slate-500">{{ row.note|default:'—' }}</td>
+                        <td class="px-5 py-3 text-right font-medium text-slate-800">R$&nbsp;{{ row.collected }}</td>
+                        <td class="px-5 py-3 text-right text-slate-600">R$&nbsp;{{ row.commission }}</td>
+                        <td class="px-5 py-3 text-right {% if row.advances %}text-amber-700{% else %}text-slate-400{% endif %}">R$&nbsp;{{ row.advances }}</td>
+                        <td class="px-5 py-3 text-right font-semibold {% if row.balance < 0 %}text-red-600{% else %}text-slate-800{% endif %}">R$&nbsp;{{ row.balance }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="px-5 py-12 text-center text-sm text-slate-400">Nenhum lançamento neste ciclo.</td></tr>
+                    {% endfor %}
+                </tbody>
+                {% if report.rows %}
+                <tfoot>
+                    <tr class="border-t-2 border-slate-200 bg-slate-50/60 font-semibold text-slate-800">
+                        <td class="px-5 py-3" colspan="2">Totais</td>
+                        <td class="px-5 py-3 text-right">R$&nbsp;{{ report.total_collected }}</td>
+                        <td class="px-5 py-3 text-right">R$&nbsp;{{ report.total_commission }}</td>
+                        <td class="px-5 py-3 text-right text-amber-700">R$&nbsp;{{ report.total_advances }}</td>
+                        <td class="px-5 py-3 text-right text-brand-700">R$&nbsp;{{ report.balance }}</td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+
+    {# ───── PAINEL LATERAL ───── #}
+    <div class="space-y-4">
+        {# Lançar vale #}
+        <div class="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
+            <div class="border-b border-amber-100 bg-amber-50 px-5 py-4">
+                <h2 class="text-sm font-semibold text-amber-700">Lançar vale (adiantamento)</h2>
+            </div>
+            <div class="p-5">
+                <form method="post" action="{% url 'cobradores:add_vale' collector.pk %}" class="space-y-4">
+                    {% csrf_token %}
+                    {% for field in vale_form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit"
+                            class="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition-colors">
+                        Lançar vale
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {# Fechar ciclo #}
+        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h2 class="mb-1 text-sm font-semibold text-slate-700">Fechamento do ciclo</h2>
+            <p class="mb-4 text-xs text-slate-500">Registra o saldo a pagar de R$&nbsp;{{ report.balance }} para este período.</p>
+            <form method="post" action="{% url 'cobradores:close_cycle' collector.pk %}"
+                  onsubmit="return confirm('Fechar este ciclo e registrar o saldo a pagar?');">
+                {% csrf_token %}
+                <input type="hidden" name="ref" value="{{ report.start|date:'Y-m-d' }}">
+                <button type="submit"
+                        class="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
+                    Fechar ciclo
+                </button>
+            </form>
+        </div>
+
+        {# Fechamentos recentes #}
+        {% if closes %}
+        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Ciclos fechados</h2>
+            <ul class="space-y-2 text-sm">
+                {% for c in closes %}
+                <li class="flex items-center justify-between">
+                    <span class="text-slate-600">{{ c.start_date|date:'d/m/y' }} – {{ c.end_date|date:'d/m/y' }}</span>
+                    <span class="font-semibold text-slate-800">R$&nbsp;{{ c.balance }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
